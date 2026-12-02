@@ -5,33 +5,6 @@ displayName: mise dependencies
 description: Installs dependencies with mise
 
 capabilities:
-  - type: com.docker.sandbox/network-policy@2
-    config:
-      runtime:
-        allow:
-          - nodejs.org
-          - registry.npmjs.org
-          # Python and uv binaries come from GitHub releases
-          - api.github.com
-          - github.com
-          - release-assets.githubusercontent.com
-          - objects.githubusercontent.com
-          # mise looks up precompiled Python builds here
-          - mise-versions.jdx.dev
-          # Trust root for verifying uv's GitHub artifact attestations
-          - tuf-repo-cdn.sigstore.dev
-          # PyPI's index and package files, for uv and the CDK Python
-          # bundling script
-          - pypi.org
-          - files.pythonhosted.org
-          # AWS CLI downloads
-          - awscli.amazonaws.com
-          # Playwright's Chromium download and its fallback. The CDN redirects
-          # Chrome for Testing builds to Google Cloud Storage.
-          - cdn.playwright.dev
-          - storage.googleapis.com
-          - playwright.download.prss.microsoft.com
-
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
@@ -46,7 +19,7 @@ capabilities:
             aws-cli = "latest"
             TOML
       startup:
-        - description: Install GOV.UK Chat v2's dependencies
+        - description: Install application dependencies
           env: [WORKSPACE_DIR]
           command:
             - bash

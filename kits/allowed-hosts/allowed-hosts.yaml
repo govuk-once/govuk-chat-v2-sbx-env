@@ -2,7 +2,7 @@
 schemaVersion: "3"
 kind: mixin
 displayName: Allowed hosts
-description: Hosts GOV.UK Chat v2 development needs beyond those other kits allow
+description: Hosts GOV.UK Chat v2 development needs
 
 capabilities:
   - type: com.docker.sandbox/network-policy@2
@@ -15,5 +15,28 @@ capabilities:
           - d2glxqk2uabbnd.cloudfront.net
           # Amazon Linux build images
           - cdn.amazonlinux.com
-          # AWS service endpoints, such as sts.eu-west-1.amazonaws.com
+          # AWS service endpoints, such as sts.eu-west-1.amazonaws.com, and
+          # AWS CLI downloads from awscli.amazonaws.com
           - "**.amazonaws.com"
+          # Node.js binaries for mise, and npm packages for pnpm
+          - nodejs.org
+          - registry.npmjs.org
+          # Python and uv binaries come from GitHub releases. The mise kit
+          # allows these too, but we list them so it's clear they're needed.
+          - api.github.com
+          - github.com
+          - release-assets.githubusercontent.com
+          - objects.githubusercontent.com
+          # mise looks up precompiled Python builds here
+          - mise-versions.jdx.dev
+          # Trust root for verifying uv's GitHub artifact attestations
+          - tuf-repo-cdn.sigstore.dev
+          # PyPI's index and package files, for uv and the CDK Python
+          # bundling script
+          - pypi.org
+          - files.pythonhosted.org
+          # Playwright's Chromium download and its fallback. The CDN redirects
+          # Chrome for Testing builds to Google Cloud Storage.
+          - cdn.playwright.dev
+          - storage.googleapis.com
+          - playwright.download.prss.microsoft.com
