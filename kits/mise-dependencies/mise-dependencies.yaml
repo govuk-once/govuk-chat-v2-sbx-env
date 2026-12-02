@@ -2,7 +2,7 @@
 schemaVersion: "3"
 kind: mixin
 displayName: mise dependencies
-description: Using mise to install the projects dependencies
+description: Installs dependencies with mise
 
 capabilities:
   - type: com.docker.sandbox/network-policy@2
@@ -26,35 +26,27 @@ capabilities:
           - files.pythonhosted.org
           # AWS CLI downloads
           - awscli.amazonaws.com
+          # Playwright's Chromium download and its fallback. The CDN redirects
+          # Chrome for Testing builds to Google Cloud Storage.
+          - cdn.playwright.dev
+          - storage.googleapis.com
+          - playwright.download.prss.microsoft.com
 
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
-        # Mise config in the sandbox, not the workspace.
-        # TODO: If mise works for us set up a mise config in the repo
-        - description: Use mise to install dependencies in the sandbox
+        # Any dependencies additional to those covered by applications mise
+        # dependencies
+        - description: Add the AWS CLI to the sandbox's mise config
           user: "1000"
           command: |
             mkdir -p /home/agent/.config/mise
             cat > /home/agent/.config/mise/config.toml <<'TOML'
-            [settings]
-            idiomatic_version_file_enable_tools = ["node", "pnpm", "python"]
-
             [tools]
-            # May want to add a .tools-version file to govuk-chat-v2 to set the
-            # version while still supporting the setup-uv action
-            uv = "latest"
             aws-cli = "latest"
             TOML
-        # The workspace is a separate filesystem from $HOME, so without this
-        # pnpm puts its store in the workspace root as .pnpm-store.
-        - description: Keep the pnpm store out of the workspace
-          user: "1000"
-          command: |
-            mkdir -p /home/agent/.config/pnpm
-            echo "store-dir=/home/agent/.local/share/pnpm/store" > /home/agent/.config/pnpm/rc
       startup:
-        - description: Install mise and subsequent dependencies
+        - description: Install GOV.UK Chat v2's dependencies
           env: [WORKSPACE_DIR]
           command:
             - bash
@@ -63,9 +55,4 @@ capabilities:
               set -eu
               export HOME=/home/agent
               . /etc/profile.d/mise-env.sh
-              cd "$WORKSPACE_DIR"
-              mise install
-
-              pnpm install
-
-              uv sync --all-packages --dev
+              "$WORKSPACE_DIR/scripts/install-dependencies.sh"
