@@ -30,3 +30,17 @@ The points that matter most, so you don't need to read it for every task:
 - **Write for humans.** Make what you write inviting to read and avoid AI
   writing clichés. Be brief but not terse; lists often work better than
   paragraphs.
+
+## Reusability
+
+The kits in `kits/` are built for GOV.UK Chat v2, but some are meant to be
+reused by other projects. Keep each one as coupled to Chat as it says below,
+and ask before making a change that would couple it more tightly:
+
+- `gds-llm-gateway`: independent of Chat. No Chat-specific names, paths or
+  config.
+- `mise-dependencies`: loosely coupled. It works with the workspace's codebase
+  (for example by running its `scripts/install-dependencies.sh`), but shouldn't
+  assume anything else Chat-specific.
+- `allowed-hosts`: tightly coupled. It lists exactly the hosts Chat needs, so
+  only projects with similar dependencies can reuse it.

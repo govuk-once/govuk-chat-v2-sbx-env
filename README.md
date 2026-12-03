@@ -7,6 +7,13 @@ An [sbx env](https://docs.docker.com/reference/cli/sbx/env/) for working with
 [Docker sandboxes](https://docs.docker.com/ai/sandboxes/) with
 [Claude Code](https://claude.com/product/claude-code).
 
+It provides:
+
+- Integration with the GDS AI Engineering Claude Code gateway
+- Dependency installation
+- Scoped GitHub access
+- Optional AWS integration
+
 ## Technical documentation
 
 ### Prerequisites
@@ -40,8 +47,8 @@ You need [mise](https://mise.jdx.dev/). Then:
 The `govuk-chat-v2` workspace is shared between the host and the sandbox,
 so `node_modules` and `.venv` are too. These only work on the system that
 installed them, so after the sandbox starts you'll need to run
-`pnpm install --force` and `uv sync --all-packages --dev` again on the host. A
-fix would be excluding these directories from the workspace, see
+`scripts/install-dependencies.sh --reinstall` from `govuk-chat-v2` on the
+host. A fix would be excluding these directories from the workspace, see
 [docker/sbx-releases#40](https://github.com/docker/sbx-releases/issues/40).
 
 ## Licence

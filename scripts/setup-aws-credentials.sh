@@ -51,8 +51,9 @@ remove_aws_credentials() {
   echo "Removed AWS credentials from the sandbox 🧹"
 }
 
-echo "The sandbox can have AWS credentials generated from the GDS CLI. They"
-echo "expire within hours, so run scripts/setup-aws-credentials.sh again to refresh them."
+echo "If you want Claude to work with AWS, the sandbox can have credentials"
+echo "generated from the GDS CLI. They expire within hours, so run"
+echo "scripts/setup-aws-credentials.sh again to refresh them."
 echo
 printf '⚠️  \033[1mWarning:\033[0m anything in the sandbox, including Claude, can use\n'
 echo "these credentials. Never use a production account or a role with access"
