@@ -14,6 +14,11 @@ It provides:
 - Scoped GitHub access
 - Optional AWS integration
 
+It is a separate repo to be outside the environment as per [Docker
+guidance][docker-env-guidance].
+
+[docker-env-guidance]: https://docs.docker.com/ai/sandboxes/configuration/environment-files/#start-an-environment
+
 ## Technical documentation
 
 ### Prerequisites
