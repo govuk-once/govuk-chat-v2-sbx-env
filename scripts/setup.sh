@@ -24,3 +24,6 @@ fi
 
 echo "== Setting up AWS credentials"
 scripts/setup-aws-credentials.sh
+
+echo "== Sandbox ready =="
+echo "run 'sbx env run' to start it"
