@@ -3,15 +3,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-REPO_URL="https://github.com/govuk-once/govuk-chat-v2"
-REPO_DIR="govuk-chat-v2"
-
-echo "== Cloning govuk-chat-v2"
-if [ -d "$REPO_DIR/.git" ]; then
-  echo "$REPO_DIR already cloned, skipping"
-else
-  git clone "$REPO_URL" "$REPO_DIR"
-fi
+echo "== Setting up the govuk-chat-v2 repo"
+scripts/setup-repo.sh
 
 echo "== Setting up GitHub Token"
 scripts/setup-github-token.sh
@@ -31,3 +24,6 @@ fi
 
 echo "== Setting up AWS credentials"
 scripts/setup-aws-credentials.sh
+
+echo "== Sandbox ready =="
+echo "run 'sbx env run' to start it"
