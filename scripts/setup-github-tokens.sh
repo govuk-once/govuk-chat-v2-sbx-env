@@ -61,12 +61,12 @@ setup_token() {
 
   if ! $reset && token_accepted "$token"; then
     echo "The $label in Keychain can't access govuk-chat-v2-private yet."
-    echo "If it's waiting for a govuk-once admin to approve it, try again once"
-    echo "they have. Otherwise, run $0 --reset to replace it."
-    return
+    echo "If it's waiting for a govuk-once admin to approve it, skip this step"
+    echo "to keep it and run setup again once they have. Otherwise, replace it."
+  else
+    echo "$intro"
   fi
 
-  echo "$intro"
   PS3="Choose an option: "
   select _ in "Help me create one" "Paste in a token" "Skip this step"; do
     case $REPLY in
