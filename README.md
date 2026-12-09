@@ -30,6 +30,17 @@ guidance][docker-env-guidance].
 
 ### Usage
 
+For access to GitHub, this project uses [personal access
+tokens][github-tokens], which an admin needs to approve in the
+[govuk-once](https://github.com/govuk-once) GitHub organisation.
+
+[github-tokens]: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens
+
+To set them up, run `scripts/setup-github-tokens.sh`. If they need approval,
+ask your tech lead for help.
+
+Once that's sorted:
+
 - `scripts/setup.sh` to get set up.
 - `sbx env run` to start the sandbox.
 - `scripts/setup-aws-credentials.sh` to refresh the sandbox's AWS credentials.
