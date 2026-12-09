@@ -43,6 +43,8 @@ store_token() {
   elif token_accepted "$token"; then
     echo "$label is in your Keychain, but can't access govuk-chat-v2-private yet."
     echo "A govuk-once admin needs to approve new tokens, so it won't work until then ⏳"
+    echo "Skip this step to keep it while you wait, or replace it."
+    return 1
   else
     security delete-generic-password -s "$item" >/dev/null
     echo "GitHub didn't accept that token 😩. Check you copied all of it and try again." >&2
@@ -68,24 +70,31 @@ setup_token() {
   fi
 
   PS3="Choose an option: "
-  select _ in "Help me create one" "Paste in a token" "Skip this step"; do
-    case $REPLY in
-      1)
-        echo "GitHub's token form will be filled in apart from the repositories:"
-        echo "select $repositories."
-        read -rp "Press Enter to open it in your browser. "
-        open "$url"
-        store_token "$label" "$item" && break
-        ;;
-      2)
-        store_token "$label" "$item" && break
-        ;;
-      3)
-        echo "Skipping the $label"
-        break
-        ;;
-      *) echo "Choose 1, 2 or 3" ;;
-    esac
+  # select only lists the options once, so after a failed attempt, break out
+  # and start it again to show them. It fails at the end of input, such as
+  # Ctrl-D, which stops the loop.
+  while true; do
+    select _ in "Help me create one" "Paste in a token" "Skip this step"; do
+      case $REPLY in
+        1)
+          echo "GitHub's token form will be filled in apart from the repositories:"
+          echo "select $repositories."
+          read -rp "Press Enter to open it in your browser. "
+          open "$url"
+          store_token "$label" "$item" && return
+          break
+          ;;
+        2)
+          store_token "$label" "$item" && return
+          break
+          ;;
+        3)
+          echo "Skipping the $label"
+          return
+          ;;
+        *) echo "Choose 1, 2 or 3" ;;
+      esac
+    done || return
   done
 }
 
