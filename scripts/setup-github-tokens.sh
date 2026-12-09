@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "${1:-}" in
+  "") reset=false ;;
+  --reset) reset=true ;;
+  *)
+    echo "Usage: $0 [--reset]" >&2
+    exit 1
+    ;;
+esac
+
+stored_token() {
+  security find-generic-password -s "$1" -w 2>/dev/null
+}
+
+# Passing the header on stdin keeps the token out of the process list.
+github_api_accepts() {
+  printf 'Authorization: Bearer %s\n' "$1" |
+    curl -fs -o /dev/null -H @- "https://api.github.com/$2"
+}
+
+token_accepted() {
+  github_api_accepts "$1" user
+}
+
+# govuk-chat-v2 is public, so only the private repository shows whether the
+# token has been approved and given access. Both tokens need it.
+token_works() {
+  github_api_accepts "$1" repos/govuk-once/govuk-chat-v2-private
+}
+
+# Usage: store_token <label> <Keychain item>
+store_token() {
+  local label=$1 item=$2 token
+
+  echo "Paste the token below to store it in your Keychain."
+  security add-generic-password -U -s "$item" -a "$USER" -w
+  token=$(stored_token "$item")
+
+  if token_works "$token"; then
+    echo "$label works and is in your Keychain 🪄"
+  elif token_accepted "$token"; then
+    echo "$label is in your Keychain, but can't access govuk-chat-v2-private yet."
+    echo "A govuk-once admin needs to approve new tokens, so it won't work until then ⏳"
+  else
+    security delete-generic-password -s "$item" >/dev/null
+    echo "GitHub didn't accept that token 😩. Check you copied all of it and try again." >&2
+    return 1
+  fi
+}
+
+# Usage: setup_token <label> <Keychain item> <token form URL> <repositories> <intro>
+setup_token() {
+  local label=$1 item=$2 url=$3 repositories=$4 intro=$5 token
+
+  if ! $reset && token=$(stored_token "$item") && token_works "$token"; then
+    echo "Confirmed that the $label in Keychain works ☺️"
+    return
+  fi
+
+  if ! $reset && token_accepted "$token"; then
+    echo "The $label in Keychain can't access govuk-chat-v2-private yet."
+    echo "If it's waiting for a govuk-once admin to approve it, try again once"
+    echo "they have. Otherwise, run $0 --reset to replace it."
+    return
+  fi
+
+  echo "$intro"
+  PS3="Choose an option: "
+  select _ in "Help me create one" "Paste in a token" "Skip this step"; do
+    case $REPLY in
+      1)
+        echo "GitHub's token form will be filled in apart from the repositories:"
+        echo "select $repositories."
+        read -rp "Press Enter to open it in your browser. "
+        open "$url"
+        store_token "$label" "$item" && break
+        ;;
+      2)
+        store_token "$label" "$item" && break
+        ;;
+      3)
+        echo "Skipping the $label"
+        break
+        ;;
+      *) echo "Choose 1, 2 or 3" ;;
+    esac
+  done
+}
+
+setup_token "GitHub token" \
+  govuk-chat-v2-sbx-github \
+  "https://github.com/settings/personal-access-tokens/new?name=govuk-chat-v2+sandbox&description=Used+by+the+govuk-chat-v2+Docker+sandbox&target_name=govuk-once&expires_in=90&contents=write&pull_requests=write" \
+  "govuk-chat-v2 and govuk-chat-v2-private" \
+  "The sandbox needs a GitHub token to install private dependencies,
+push branches and open pull requests."
+
+echo
+
+setup_token "CDK GitHub token" \
+  govuk-chat-v2-sbx-cdk-github \
+  "https://github.com/settings/personal-access-tokens/new?name=govuk-chat-v2+sandbox+CDK&description=Used+by+CDK+bundling+in+the+govuk-chat-v2+Docker+sandbox&target_name=govuk-once&expires_in=90&contents=read" \
+  "govuk-chat-v2-private only" \
+  "CDK synth in the sandbox needs its own GitHub token to install the
+private govuk-chat-v2-private dependency. The sandbox can read this
+token, so it should only have read access to that one repository.
+You can skip this if you won't run CDK synth in the sandbox."

@@ -6,11 +6,8 @@ cd "$(dirname "$0")/.."
 echo "== Setting up the govuk-chat-v2 repo"
 scripts/setup-repo.sh
 
-echo "== Setting up GitHub Token"
-scripts/setup-github-token.sh
-
-echo "== Setting up CDK GitHub Token"
-scripts/setup-cdk-github-token.sh
+echo "== Setting up GitHub tokens"
+scripts/setup-github-tokens.sh
 
 echo "== Setting up GitHub signing key"
 scripts/setup-github-signing-key.sh
