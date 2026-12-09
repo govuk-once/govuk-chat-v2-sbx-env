@@ -14,6 +14,10 @@ stored_token() {
   security find-generic-password -s "$1" -w 2>/dev/null
 }
 
+token_in_keychain() {
+  security find-generic-password -s "$1" >/dev/null 2>&1
+}
+
 # Passing the header on stdin keeps the token out of the process list.
 github_api_accepts() {
   printf 'Authorization: Bearer %s\n' "$1" |
@@ -54,7 +58,7 @@ store_token() {
 
 # Usage: setup_token <label> <Keychain item> <token form URL> <repositories> <intro>
 setup_token() {
-  local label=$1 item=$2 url=$3 repositories=$4 intro=$5 token
+  local label=$1 item=$2 url=$3 repositories=$4 intro=$5 token options option
 
   if ! $reset && token=$(stored_token "$item") && token_works "$token"; then
     echo "Confirmed that the $label in Keychain works ☺️"
@@ -70,13 +74,21 @@ setup_token() {
   fi
 
   PS3="Choose an option: "
+  # Otherwise select lays out four options in two columns.
+  local COLUMNS=1
   # select only lists the options once, so after a failed attempt, break out
   # and start it again to show them. It fails at the end of input, such as
   # Ctrl-D, which stops the loop.
   while true; do
-    select _ in "Help me create one" "Paste in a token" "Skip this step"; do
-      case $REPLY in
-        1)
+    options=("Help me create one" "Paste in a token")
+    if token_in_keychain "$item"; then
+      options+=("Remove the stored token")
+    fi
+    options+=("Skip this step")
+
+    select option in "${options[@]}"; do
+      case $option in
+        "Help me create one")
           echo "GitHub's token form will be filled in apart from the repositories:"
           echo "select $repositories."
           read -rp "Press Enter to open it in your browser. "
@@ -84,15 +96,21 @@ setup_token() {
           store_token "$label" "$item" && return
           break
           ;;
-        2)
+        "Paste in a token")
           store_token "$label" "$item" && return
           break
           ;;
-        3)
+        "Remove the stored token")
+          security delete-generic-password -s "$item" >/dev/null
+          echo "Removed the $label from your Keychain. It still works until you"
+          echo "delete it at https://github.com/settings/personal-access-tokens"
+          return
+          ;;
+        "Skip this step")
           echo "Skipping the $label"
           return
           ;;
-        *) echo "Choose 1, 2 or 3" ;;
+        *) echo "Choose one of the numbers above" ;;
       esac
     done || return
   done
