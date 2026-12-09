@@ -34,6 +34,17 @@ token_works() {
   github_api_accepts "$1" repos/govuk-once/govuk-chat-v2-private
 }
 
+explain_token_waiting() {
+  echo "The $1 in your Keychain can't access govuk-chat-v2-private 👎"
+  echo
+  echo "This is most likely because you've got a valid token that is awaiting"
+  echo "an approval from a GitHub admin ⏳ - ask your tech lead for help. It"
+  echo "could also be because the token doesn't have sufficient access."
+  echo
+  echo "Skip this step to keep it and run setup again once it's approved."
+  echo "Otherwise, replace it."
+}
+
 # Usage: store_token <label> <Keychain item>
 store_token() {
   local label=$1 item=$2 token
@@ -45,9 +56,7 @@ store_token() {
   if token_works "$token"; then
     echo "$label works and is in your Keychain 🪄"
   elif token_accepted "$token"; then
-    echo "$label is in your Keychain, but can't access govuk-chat-v2-private yet."
-    echo "A govuk-once admin needs to approve new tokens, so it won't work until then ⏳"
-    echo "Skip this step to keep it while you wait, or replace it."
+    explain_token_waiting "$label"
     return 1
   else
     security delete-generic-password -s "$item" >/dev/null
@@ -66,9 +75,7 @@ setup_token() {
   fi
 
   if ! $reset && token_accepted "$token"; then
-    echo "The $label in Keychain can't access govuk-chat-v2-private yet."
-    echo "If it's waiting for a govuk-once admin to approve it, skip this step"
-    echo "to keep it and run setup again once they have. Otherwise, replace it."
+    explain_token_waiting "$label"
   else
     echo "$intro"
   fi
