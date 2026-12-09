@@ -69,13 +69,18 @@ store_token() {
 setup_token() {
   local label=$1 item=$2 url=$3 repositories=$4 intro=$5 token options option
 
-  if ! $reset && token=$(stored_token "$item") && token_works "$token"; then
-    echo "Confirmed that the $label in Keychain works ☺️"
-    return
-  fi
-
-  if ! $reset && token_accepted "$token"; then
-    explain_token_waiting "$label"
+  if ! $reset && token=$(stored_token "$item"); then
+    echo "Checking whether the stored $label works"
+    echo
+    if ! token_accepted "$token"; then
+      echo "GitHub doesn't accept the $label in your Keychain 😩. It may have"
+      echo "expired or been deleted, so replace it."
+    elif ! token_works "$token"; then
+      explain_token_waiting "$label"
+    else
+      echo "Confirmed that the $label in your Keychain works ☺️"
+      return
+    fi
   else
     echo "$intro"
   fi
