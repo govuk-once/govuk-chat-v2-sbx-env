@@ -92,6 +92,7 @@ setup_token() {
   # and start it again to show them. It fails at the end of input, such as
   # Ctrl-D, which stops the loop.
   while true; do
+    echo
     options=("Help me create one" "Paste in a token")
     if token_in_keychain "$item"; then
       options+=("Remove the stored token")
