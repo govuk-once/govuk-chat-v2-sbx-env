@@ -18,6 +18,8 @@ capabilities:
           # AWS service endpoints, such as sts.eu-west-1.amazonaws.com, and
           # AWS CLI downloads from awscli.amazonaws.com
           - "**.amazonaws.com"
+          # Cognito endpoints, such as $user-govuk-chat.auth.$region.amazoncognito.com
+          - "**.amazoncognito.com"
           # Node.js binaries for mise, and npm packages for pnpm
           - nodejs.org
           - registry.npmjs.org
